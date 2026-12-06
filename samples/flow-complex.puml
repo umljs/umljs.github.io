@@ -1,0 +1,23 @@
+@startuml flow-complex
+ direction TB
+group agentic_system "Agentic_AI_System"
+rectangle user "User / Learner" @360,0 150x56
+rectangle feedback "Feedback Loop" @360,100 150x56
+rectangle rejection "Rejection Tracking Module\nAgent" @20,210 210x76 group=agentic_system
+rectangle analytics "Analytics Engine Agent" @340,210 210x56 group=agentic_system
+rectangle knowledge "Shared Knowledge Base" @260,350 190x56 group=agentic_system
+rectangle weighting "Competency Weighting\nSystem Agent" @80,470 190x76 group=agentic_system
+rectangle practice "Practice Module\nRecommender Agent" @410,570 210x76 group=agentic_system
+rectangle stakeholders "Stakeholders / Managers" @-220,350 190x56
+user --> feedback : Interactions, Assessments
+feedback --> rejection : route=300,150;120,190
+feedback --> analytics
+rejection --> knowledge : Recurring Issues, Critical\nEscalated Feedback route=250,310;300,330
+analytics --> knowledge : Competency Trends,\nPattern Insights route=540,300;500,330
+knowledge --> weighting : route=220,430
+weighting --> practice : Updated Skill Priorities route=350,550
+analytics --> practice : Model Updates route=580,300;580,520
+practice --> knowledge : Learning Outcomes, Usage\nSignals route=570,520;470,440
+practice --> user : Personalized Learning Paths route=680,540;680,40
+rejection --> stakeholders
+@enduml

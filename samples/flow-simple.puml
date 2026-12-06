@@ -1,0 +1,12 @@
+@startuml
+direction LR
+rounded start "Start"
+group validation "Validation"
+diamond check "Valid?" group=validation
+rectangle work "Process" group=validation
+ellipse done "Done"
+start --> check
+check --> work : yes
+check ..> done : no
+work --> done
+@enduml

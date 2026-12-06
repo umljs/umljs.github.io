@@ -1,0 +1,9 @@
+flowchart LR
+  start([Start]) --> check{Valid?}
+  subgraph validation["Validation"]
+    check{Valid?}
+    work[Process]
+  end
+  check -->|yes| work
+  check -.->|no| done((Done))
+  work --> done

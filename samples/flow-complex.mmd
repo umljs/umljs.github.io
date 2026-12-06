@@ -1,0 +1,24 @@
+flowchart TB
+  user["User / Learner"] @360,0 150x56
+  feedback["Feedback Loop"] @360,100 150x56
+  stakeholders["Stakeholders / Managers"] @-220,350 190x56
+
+  subgraph agentic-system["Agentic_AI_System"]
+    rejection["Rejection Tracking Module<br/>Agent"] @20,210 210x76
+    analytics["Analytics Engine Agent"] @340,210 210x56
+    knowledge["Shared Knowledge Base"] @260,350 190x56
+    weighting["Competency Weighting<br/>System Agent"] @80,470 190x76
+    practice["Practice Module<br/>Recommender Agent"] @410,570 210x76
+  end
+
+  user -->|Interactions, Assessments| feedback
+  feedback --> rejection route=300,150;120,190
+  feedback --> analytics
+  rejection -->|Recurring Issues, Critical<br/>Escalated Feedback| knowledge route=250,310;300,330
+  analytics -->|Competency Trends,<br/>Pattern Insights| knowledge route=540,300;500,330
+  knowledge --> weighting route=220,430
+  weighting -->|Updated Skill Priorities| practice route=350,550
+  analytics -->|Model Updates| practice route=580,300;580,520
+  practice -->|Learning Outcomes, Usage<br/>Signals| knowledge route=570,520;470,440
+  practice -->|Personalized Learning Paths| user route=680,540;680,40
+  rejection --> stakeholders

@@ -1,0 +1,25 @@
+{
+  "groups": [
+    { "id": "feedback-system", "label": "Feedback System" }
+  ],
+  "nodes": [
+    { "id": "user", "label": "User" },
+    { "id": "loop", "label": "FeedbackLoop", "groupId": "feedback-system" },
+    { "id": "rej", "label": "Rejection Agent", "groupId": "feedback-system" },
+    { "id": "ana", "label": "Analytics Agent", "groupId": "feedback-system" },
+    { "id": "kb", "label": "Knowledge Base", "groupId": "feedback-system" },
+    { "id": "comp", "label": "Competency Agent", "groupId": "feedback-system" },
+    { "id": "rec", "label": "Recommender Agent", "groupId": "feedback-system" }
+  ],
+  "edges": [
+    { "from": "user", "to": "loop", "label": "Submit task / assessment" },
+    { "from": "loop", "to": "rej", "label": "Capture rejection reason" },
+    { "from": "rej", "to": "kb", "label": "Store pattern & severity" },
+    { "from": "rej", "to": "loop", "label": "Flag recurring issues", "reply": true },
+    { "from": "loop", "to": "ana", "label": "Send performance data" },
+    { "from": "ana", "to": "kb", "label": "Update competency trends" },
+    { "from": "kb", "to": "comp", "label": "Trigger skill reweighting" },
+    { "from": "comp", "to": "rec", "label": "Update priority competencies" },
+    { "from": "rec", "to": "user", "label": "Personalized practice modules" }
+  ]
+}

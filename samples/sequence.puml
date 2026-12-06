@@ -1,0 +1,20 @@
+@startuml feedback-system-sequence
+participant user as User
+box "Feedback System"
+participant loop as FeedbackLoop
+participant rej as Rejection Agent
+participant ana as Analytics Agent
+participant kb as Knowledge Base
+participant comp as Competency Agent
+participant rec as Recommender Agent
+end box
+user -> loop : Submit task / assessment
+loop -> rej : Capture rejection reason
+rej -> kb : Store pattern & severity
+rej ..> loop : Flag recurring issues
+loop -> ana : Send performance data
+ana -> kb : Update competency trends
+kb -> comp : Trigger skill reweighting
+comp -> rec : Update priority competencies
+rec -> user : Personalized practice modules
+@enduml
