@@ -4,40 +4,26 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>umljs api</title>
+  <link rel="stylesheet" href="../grafjs/packages/menu/src/menu.css">
   <style>
     html, body { margin: 0; height: 100%; }
     body { font: 13px/1.4 "Segoe UI", sans-serif; color: #242424; background: #f3f5f4; }
-    select { height: 30px; max-width: calc(100vw - 48px); padding: 0 26px 0 9px; border: 1px solid #d5dad7; border-radius: 4px; background: #fff; color: inherit; font: inherit; }
-    select:focus { outline: 2px solid #16836a; outline-offset: 1px; }
-    main { display: flex; flex-direction: column; gap: 8px; width: 100%; height: 100%; box-sizing: border-box; padding: 16px; }
-    .sample-control { display: flex; flex: none; flex-wrap: wrap; gap: 8px; }
-    #preview { flex: 1; min-height: 0; width: 100%; overflow: hidden; background: #fff; border: 1px solid #dfe3e1; }
+    main { display: flex; flex-direction: column; width: 100%; height: 100%; box-sizing: border-box; }
+    .gm-menubar { flex-wrap: wrap; height: auto; min-height: 32px; }
+    #preview { flex: 1; min-height: 0; width: 100%; box-sizing: border-box; overflow: hidden; background: #fff; border: 1px solid #dfe3e1; }
     #preview svg { display: block; width: 100%; height: 100%; }
     .preview-error { margin: 16px; color: #b42318; }
-    @media (max-width: 480px) {
-      main { padding: 8px; }
-    }
   </style>
 </head>
 <body>
   <main>
-    <div class="sample-control">
-      <select id="sample" aria-label="Graf sample">
-        <option value="flow-simple">Simple flow</option>
-        <option value="flow-complex">Complex flow</option>
-        <option value="sequence">Sequence</option>
-      </select>
-      <select id="format" aria-label="Source format">
-        <option value="puml">PUML</option>
-        <option value="mermaid">Mermaid</option>
-        <option value="spec">Spec</option>
-      </select>
-    </div>
+    <div id="menus" class="gm-menubar"></div>
     <div id="preview" aria-label="Rendered graf"></div>
   </main>
   <script type="module">
-    import { Graf, buildSequenceLayoutSpec, toSVG } from './assets/uml.core.js';
-    import { parse } from './assets/uml.text.js';
+    import { Graf, applyLayout, buildSequenceLayoutSpec, renderSVG } from './assets/uml.core.js';
+    import { parseText } from './assets/uml.text.js';
+    import { Menu } from '../grafjs/packages/menu/src/index.js';
 
     const sources = {
       'flow-simple': {
@@ -51,37 +37,61 @@
       sequence: {
         mermaid: './samples/sequence.mmd',
         puml: './samples/sequence.puml',
+        wsd: './samples/sequence.wsd',
         spec: './samples/sequence.json'
       },
     };
     const preview = document.getElementById('preview');
-    const sample = document.getElementById('sample');
-    const format = document.getElementById('format');
-    const specOption = format.querySelector('option[value="spec"]');
-
-    function updateFormats() {
-      specOption.disabled = sample.value !== 'sequence';
-      if (specOption.disabled && format.value === 'spec') format.value = 'mermaid';
-    }
+    const state = { sample: 'flow-simple', format: 'puml', layout: 'auto' };
+    const menus = {};
+    let renderRequest = 0;
+    const addMenu = (label, id, options) => {
+      const instance = new Menu({
+        label,
+        items: [{ id, type: 'radio', value: state[id], options: options.map(([value, text]) => ({ value, label: text })) }],
+        onChange: (_, value) => {
+          state[id] = value;
+          render();
+        },
+      });
+      menus[id] = instance;
+      document.getElementById('menus').append(instance.element);
+    };
+    addMenu('Sample', 'sample', [['flow-simple', 'Simple flow'], ['flow-complex', 'Complex flow'], ['sequence', 'Sequence']]);
+    addMenu('Format', 'format', [['puml', 'PlantUML'], ['mermaid', 'Mermaid'], ['wsd', 'WSD'], ['spec', 'JSON']]);
+    addMenu('Layout', 'layout', [['auto', 'Auto'], ['layered', 'Layered'], ['grid', 'Grid'], ['circle', 'Circle']]);
 
     async function render() {
-      updateFormats();
+      const request = ++renderRequest;
       try {
-        const source = sources[sample.value][format.value];
+        const { sample, format, layout } = state;
+        if (!sources[sample][format]) {
+          state.format = 'mermaid';
+          menus.format.set('format', 'mermaid');
+          render();
+          return;
+        }
+        const source = sources[sample][format];
         const response = await fetch(source);
         if (!response.ok) throw new Error(`Could not load ${source}`);
         const content = await response.text();
-        const input = format.value === 'spec' ? JSON.parse(content) : content;
+        const input = format === 'spec' ? JSON.parse(content) : content;
         let graf;
-        if (sample.value === 'sequence' && format.value === 'spec') {
+        if (sample === 'sequence' && format === 'spec') {
           graf = new Graf(buildSequenceLayoutSpec(input));
         } else {
-          const result = parse(input);
+          const result = parseText(input, format);
           if (result.errors.length) throw new SyntaxError(result.errors.join('\n'));
           graf = new Graf(result.spec);
         }
-        preview.innerHTML = toSVG(graf, { layout: 'layered', background: '#fff' });
+        if (request !== renderRequest) return;
+        if (sample !== 'sequence') {
+          if (layout === 'auto') applyLayout(graf);
+          else applyLayout(graf, layout, { all: true });
+        }
+        preview.innerHTML = renderSVG(graf, { background: '#fff' });
       } catch (error) {
+        if (request !== renderRequest) return;
         preview.replaceChildren();
         const message = document.createElement('p');
         message.className = 'preview-error';
@@ -90,8 +100,6 @@
       }
     }
 
-    sample.addEventListener('change', render);
-    format.addEventListener('change', render);
     render();
   </script>
 </body>
