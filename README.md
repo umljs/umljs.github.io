@@ -1,11 +1,11 @@
 # umljs
 
-`umljs` adds PlantUML and Mermaid like text support to the `grafjs` diagramming framework. It shares grafjs's diagram model, layouts, SVG renderer, viewer, and editor while adding flowchart and sequence diagram support.
+`umljs` adds PlantUML and Mermaid like text support to the `grafjs` graf framework. It shares grafjs's graf model, layouts, SVG renderer, viewer, and editor while adding flowchart and sequence graf support.
 
 ## Features
 
-- PlantUML and Mermaid like text parsing for flow and sequence diagrams
-- JavaScript object specs for flow and sequence diagrams
+- PlantUML and Mermaid like text parsing for flow and sequence grafs
+- JavaScript object specs for flow and sequence grafs
 
 ## Repository layout
 
@@ -18,7 +18,7 @@ umljs/
 
 ## Quick start
 
-Create a diagram directly from a graph spec, or parse supported text into one:
+Create a graf directly from a graph spec, or parse supported text into one:
 
 ```js
 import { Graf, toSVG } from '@umljs/core';
@@ -44,10 +44,10 @@ const parsed = new Graf(result.spec);
 | Function | Package | Purpose |
 | --- | --- | --- |
 | `parse(text)` | `@umljs/text` | Parse PlantUML or Mermaid like text into a spec. |
-| `stringify(diagram)` | `@umljs/text` | Serialize a diagram to the supported text format. |
+| `stringify(graf)` | `@umljs/text` | Serialize a graf to the supported text format. |
 | `buildSequenceLayoutSpec(input)` | `@umljs/core` | Add lifelines and message anchors to a sequence spec. |
 
-Sequence diagrams use the same basic `nodes` and `edges` shape as flow diagrams:
+Sequence grafs use the same basic `nodes` and `edges` shape as flow grafs:
 
 ```js
 import { Graf, buildSequenceLayoutSpec } from '@umljs/core';

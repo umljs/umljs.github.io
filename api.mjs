@@ -1,6 +1,6 @@
 import { readFileSync, writeFileSync } from 'node:fs';
 import { Graf, buildSequenceLayoutSpec, toSVG } from './assets/uml.core.js';
-import { parse } from './assets/uml.text.js';
+import { parseText } from './assets/uml.text.js';
 
 const samples = {
   mermaid: {
@@ -13,25 +13,28 @@ const samples = {
     'flow-complex': './samples/flow-complex.puml',
     sequence: './samples/sequence.puml',
   },
+  wsd: {
+    sequence: './samples/sequence.wsd',
+  },
   spec: {
     sequence: './samples/sequence.json',
   },
 };
 
-for (const [format, diagrams] of Object.entries(samples)) {
-  for (const [sample, path] of Object.entries(diagrams)) {
+for (const [format, grafs] of Object.entries(samples)) {
+  for (const [sample, path] of Object.entries(grafs)) {
     const content = readFileSync(new URL(path, import.meta.url), 'utf8');
     const input = format === 'spec' ? JSON.parse(content) : content;
-    let diagram;
+    let graf;
     if (format === 'spec') {
-      diagram = new Graf(buildSequenceLayoutSpec(input));
+      graf = new Graf(buildSequenceLayoutSpec(input));
     } else {
-      const result = parse(input);
+      const result = parseText(input, format);
       if (result.errors.length) throw new SyntaxError(result.errors.join('\n'));
-      diagram = new Graf(result.spec);
+      graf = new Graf(result.spec);
     }
     const output = `./${sample}-${format}.svg`;
-    writeFileSync(new URL(output, import.meta.url), toSVG(diagram, { layout: 'layered', background: '#fff' }));
+    writeFileSync(new URL(output, import.meta.url), toSVG(graf, { layout: 'layered', background: '#fff' }));
     console.log(`wrote examples/${output.slice(2)}`);
   }
 }
